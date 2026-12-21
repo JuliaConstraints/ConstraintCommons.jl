@@ -3,10 +3,14 @@ module LanguageCases
 using ConstraintCommons
 
 # Exactly one change (the final symbol) accepts the test word.
-language(::Val{:dfa}, n) = Automaton(
-    Dict((1, 0) => 1, (1, 1) => 2, (2, 0) => 1, (2, 1) => 2), 1, [2])
-language(::Val{:nfa}, n) = NondeterministicAutomaton(
-    [(1, 0, 1), (1, 1, 1), (1, 1, 2)], 1, [2])
+function language(::Val{:dfa}, n)
+    Automaton(
+        Dict((1, 0) => 1, (1, 1) => 2, (2, 0) => 1, (2, 1) => 2), 1, [2])
+end
+function language(::Val{:nfa}, n)
+    NondeterministicAutomaton(
+        [(1, 0, 1), (1, 1, 1), (1, 1, 2)], 1, [2])
+end
 language(::Val{:mdd}, n) = MDD([Dict((i, Int(i == n)) => i + 1) for i in 1:n])
 language(::Val{:transition}, n) = MDD([(i, Int(i == n), i + 1) for i in 1:n])
 

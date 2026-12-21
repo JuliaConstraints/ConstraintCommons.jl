@@ -27,16 +27,16 @@ end
 # on every call so edits between evaluations cannot leave a stale index.
 mutable struct _Scratch{B}
     @atomic busy::Bool
-    buffers::Union{Nothing,B}
+    buffers::Union{Nothing, B}
     _Scratch{B}() where {B} = new{B}(false, nothing)
 end
 
-const _Frontiers{S} = Tuple{Dict{S,Int},Dict{S,Int}}
-_allocate(::Type{_Frontiers{S}}) where {S} = (Dict{S,Int}(), Dict{S,Int}())
+const _Frontiers{S} = Tuple{Dict{S, Int}, Dict{S, Int}}
+_allocate(::Type{_Frontiers{S}}) where {S} = (Dict{S, Int}(), Dict{S, Int}())
 
 function _with_scratch(f, pool::_Scratch{B}) where {B}
     # Concurrent and nested callers each need their own temporary storage.
-    if !(@atomicreplace pool.busy false => true).success
+    if !(@atomicreplace pool.busy false=>true).success
         return f(_allocate(B))
     end
     try
@@ -51,10 +51,12 @@ function _with_scratch(f, pool::_Scratch{B}) where {B}
     end
 end
 
-const _IndexedCosts{S,T} = Tuple{Dict{S,Int},LanguageDistanceWorkspace{Nothing,Vector{Tuple{Int,T,Int}}}}
-function _allocate(::Type{_IndexedCosts{S,T}}) where {S,T}
-    scratch = LanguageDistanceWorkspace(nothing, Int[], Int[], Tuple{Int,T,Int}[], 1, BitVector())
-    return Dict{S,Int}(), scratch
+const _IndexedCosts{S, T} = Tuple{
+    Dict{S, Int}, LanguageDistanceWorkspace{Nothing, Vector{Tuple{Int, T, Int}}}}
+function _allocate(::Type{_IndexedCosts{S, T}}) where {S, T}
+    scratch = LanguageDistanceWorkspace(
+        nothing, Int[], Int[], Tuple{Int, T, Int}[], 1, BitVector())
+    return Dict{S, Int}(), scratch
 end
 
 """
@@ -66,12 +68,14 @@ struct Automaton{S, T, F <: Union{S, Vector{S}, Set{S}}} <: AbstractAutomaton
     states::Dict{Tuple{S, T}, S}
     start::S
     finish::F
-    costs::_Scratch{_IndexedCosts{S,T}}
+    costs::_Scratch{_IndexedCosts{S, T}}
 end
-Automaton{S,T,F}(states, start, finish) where {S,T,F} =
-    Automaton{S,T,F}(states, start, finish, _Scratch{_IndexedCosts{S,T}}())
-Automaton(states::Dict{Tuple{S,T},S}, start::S, finish::F) where {S,T,F} =
-    Automaton{S,T,F}(states, start, finish)
+function Automaton{S, T, F}(states, start, finish) where {S, T, F}
+    Automaton{S, T, F}(states, start, finish, _Scratch{_IndexedCosts{S, T}}())
+end
+function Automaton(states::Dict{Tuple{S, T}, S}, start::S, finish::F) where {S, T, F}
+    Automaton{S, T, F}(states, start, finish)
+end
 
 """
     at_end(a::Automaton, s)
@@ -101,18 +105,23 @@ end
 No epsilon transitions are implicit. `finish` is an explicit collection of states.
 The ICN Language layer uses exactly the same operations as for a DFA.
 """
-struct NondeterministicAutomaton{S,T} <: AbstractAutomaton
-    transitions::Vector{Tuple{S,T,S}}
+struct NondeterministicAutomaton{S, T} <: AbstractAutomaton
+    transitions::Vector{Tuple{S, T, S}}
     start::S
     finish::Set{S}
-    costs::_Scratch{_IndexedCosts{S,T}}
+    costs::_Scratch{_IndexedCosts{S, T}}
 end
-NondeterministicAutomaton{S,T}(transitions, start, finish) where {S,T} =
-    NondeterministicAutomaton{S,T}(transitions, start, finish, _Scratch{_IndexedCosts{S,T}}())
-NondeterministicAutomaton(transitions::Vector{Tuple{S,T,S}}, start::S, finish::Set{S}) where {S,T} =
-    NondeterministicAutomaton{S,T}(transitions, start, finish)
-function NondeterministicAutomaton(transitions::AbstractVector{Tuple{S,T,S}}, start::S, finish) where {S,T}
-    return NondeterministicAutomaton{S,T}(collect(transitions), start, Set{S}(finish))
+function NondeterministicAutomaton{S, T}(transitions, start, finish) where {S, T}
+    NondeterministicAutomaton{S, T}(
+        transitions, start, finish, _Scratch{_IndexedCosts{S, T}}())
+end
+function NondeterministicAutomaton(
+        transitions::Vector{Tuple{S, T, S}}, start::S, finish::Set{S}) where {S, T}
+    NondeterministicAutomaton{S, T}(transitions, start, finish)
+end
+function NondeterministicAutomaton(
+        transitions::AbstractVector{Tuple{S, T, S}}, start::S, finish) where {S, T}
+    return NondeterministicAutomaton{S, T}(collect(transitions), start, Set{S}(finish))
 end
 function accept(a::NondeterministicAutomaton, word)
     return _with_scratch(a.costs) do buffers
@@ -121,8 +130,6 @@ function accept(a::NondeterministicAutomaton, word)
         return _automaton_cost(word, scratch, true) == 0
     end
 end
-
-
 
 """
     language_distance(language, word)
@@ -140,9 +147,11 @@ parallel solver trajectory, then pass it to `language_distance`. The workspace
 also indexes the language topology; rebuild it after mutating the transition
 containers.
 """
-function language_distance_workspace(a::Union{Automaton{S,T},NondeterministicAutomaton{S,T}}) where {S,T}
-    scratch = LanguageDistanceWorkspace(a, Int[], Int[], Tuple{Int,T,Int}[], 1, BitVector())
-    return _index!(Dict{S,Int}(), scratch, a)
+function language_distance_workspace(a::Union{
+        Automaton{S, T}, NondeterministicAutomaton{S, T}}) where {S, T}
+    scratch = LanguageDistanceWorkspace(
+        a, Int[], Int[], Tuple{Int, T, Int}[], 1, BitVector())
+    return _index!(Dict{S, Int}(), scratch, a)
 end
 
 _edge(edge::Pair) = (first(edge)[1], first(edge)[2], last(edge))
@@ -172,7 +181,7 @@ function _index!(indices, scratch, a)
     return scratch
 end
 
-function language_distance(a::Union{Automaton,NondeterministicAutomaton}, word)
+function language_distance(a::Union{Automaton, NondeterministicAutomaton}, word)
     return _with_scratch(a.costs) do buffers
         indices, scratch = buffers
         _index!(indices, scratch, a)
@@ -181,9 +190,9 @@ function language_distance(a::Union{Automaton,NondeterministicAutomaton}, word)
 end
 
 function language_distance(
-    automaton::Union{Automaton,NondeterministicAutomaton},
-    word,
-    workspace::LanguageDistanceWorkspace,
+        automaton::Union{Automaton, NondeterministicAutomaton},
+        word,
+        workspace::LanguageDistanceWorkspace
 )
     isequal(workspace.language, automaton) || throw(ArgumentError(
         "the language-distance workspace belongs to another automaton",
@@ -246,7 +255,7 @@ end
     workspace = language_distance_workspace(a)
     @test language_distance(a, [0, 0, 1, 1, 0, 0, 1, 0, 0], workspace) == 0
     @test language_distance(a, [0, 0, 1, 1, 0, 1, 1, 0, 0], workspace) > 0
-    for size = 1:5, word in Iterators.product(ntuple(_ -> (0, 1), size)...)
+    for size in 1:5, word in Iterators.product(ntuple(_ -> (0, 1), size)...)
         values = collect(word)
         @test iszero(language_distance(a, values, workspace)) == accept(a, values)
     end

@@ -15,8 +15,8 @@ struct MDD{S, T} <: AbstractMultivaluedDecisionDiagram
     states::Vector{Dict{Tuple{S, T}, S}}
     frontiers::_Scratch{_Frontiers{S}}
 end
-MDD{S,T}(states) where {S,T} = MDD{S,T}(states, _Scratch{_Frontiers{S}}())
-MDD(states::Vector{Dict{Tuple{S,T},S}}) where {S,T} = MDD{S,T}(states)
+MDD{S, T}(states) where {S, T} = MDD{S, T}(states, _Scratch{_Frontiers{S}}())
+MDD(states::Vector{Dict{Tuple{S, T}, S}}) where {S, T} = MDD{S, T}(states)
 
 """Layered, possibly nondeterministic transition-list diagram.
 
@@ -27,41 +27,48 @@ struct TransitionMDD{A <: NondeterministicAutomaton} <: AbstractMultivaluedDecis
     automaton::A
     depth::Int
 end
-function MDD(transitions::AbstractVector{Tuple{S,T,S}}) where {S,T}
-    isempty(transitions) && throw(ArgumentError("transitions alone do not identify an empty diagram root"))
-    sources = Set(s for (s,_,_) in transitions)
-    destinations = Set(t for (_,_,t) in transitions)
-    roots, terminals = setdiff(sources,destinations), setdiff(destinations,sources)
-    length(roots)==length(terminals)==1 || throw(ArgumentError("one root and one terminal required"))
+function MDD(transitions::AbstractVector{Tuple{S, T, S}}) where {S, T}
+    isempty(transitions) &&
+        throw(ArgumentError("transitions alone do not identify an empty diagram root"))
+    sources = Set(s for (s, _, _) in transitions)
+    destinations = Set(t for (_, _, t) in transitions)
+    roots, terminals = setdiff(sources, destinations), setdiff(destinations, sources)
+    length(roots) == length(terminals) == 1 ||
+        throw(ArgumentError("one root and one terminal required"))
     root, terminal = only(roots), only(terminals)
-    levels=Dict{S,Int}(root=>0)
-    pending=Set(union(sources,destinations))
-    frontier=[root]
+    levels = Dict{S, Int}(root => 0)
+    pending = Set(union(sources, destinations))
+    frontier = [root]
     while !isempty(frontier)
-        source=popfirst!(frontier)
-        delete!(pending,source)
-        for (s,_,target) in transitions
-            s==source || continue
-            level=levels[source]+1
-            if haskey(levels,target)
-                levels[target]==level || throw(ArgumentError("inconsistent levels or cycle"))
+        source = popfirst!(frontier)
+        delete!(pending, source)
+        for (s, _, target) in transitions
+            s == source || continue
+            level = levels[source] + 1
+            if haskey(levels, target)
+                levels[target] == level ||
+                    throw(ArgumentError("inconsistent levels or cycle"))
             else
-                levels[target]=level
-                push!(frontier,target)
+                levels[target] = level
+                push!(frontier, target)
             end
         end
     end
     isempty(pending) || throw(ArgumentError("disconnected diagram transitions"))
-    return TransitionMDD(NondeterministicAutomaton(transitions,root,[terminal]),levels[terminal])
+    return TransitionMDD(
+        NondeterministicAutomaton(transitions, root, [terminal]), levels[terminal])
 end
-accept(a::TransitionMDD, word) = length(word)==a.depth && accept(a.automaton,word)
+accept(a::TransitionMDD, word) = length(word) == a.depth && accept(a.automaton, word)
 language_distance_workspace(a::TransitionMDD) = language_distance_workspace(a.automaton)
-language_distance(a::TransitionMDD, word) = length(word) == a.depth ?
-language_distance(a.automaton, word) : abs(length(word) - a.depth) + 1
+function language_distance(a::TransitionMDD, word)
+    length(word) == a.depth ?
+    language_distance(a.automaton, word) : abs(length(word) - a.depth) + 1
+end
 function language_distance(a::TransitionMDD, word, workspace::LanguageDistanceWorkspace)
-    isequal(workspace.language, a.automaton) || throw(ArgumentError("workspace belongs to another diagram"))
-    length(word)==a.depth || return abs(length(word)-a.depth)+1
-    return language_distance(a.automaton,word,workspace)
+    isequal(workspace.language, a.automaton) ||
+        throw(ArgumentError("workspace belongs to another diagram"))
+    length(word) == a.depth || return abs(length(word) - a.depth) + 1
+    return language_distance(a.automaton, word, workspace)
 end
 
 function accept(a::MDD, w)
@@ -79,7 +86,7 @@ end
 function language_distance_workspace(diagram::MDD{S, T}) where {S, T}
     if isempty(diagram.states)
         return LanguageDistanceWorkspace(
-            diagram, Int[], Int[], Vector{Vector{Tuple{Int, T, Int}}}(), 0, BitVector(),
+            diagram, Int[], Int[], Vector{Vector{Tuple{Int, T, Int}}}(), 0, BitVector()
         )
     end
     root = first(first(diagram.states)).first[1]
@@ -102,7 +109,7 @@ function language_distance_workspace(diagram::MDD{S, T}) where {S, T}
         fill(typemax(Int), length(indices)),
         transitions,
         indices[root],
-        falses(length(indices)),
+        falses(length(indices))
     )
 end
 
@@ -131,9 +138,9 @@ function language_distance(diagram::MDD, word)
 end
 
 function language_distance(
-    diagram::MDD{S},
-    word,
-    workspace::LanguageDistanceWorkspace,
+        diagram::MDD{S},
+        word,
+        workspace::LanguageDistanceWorkspace
 ) where {S}
     isempty(diagram.states) && return isempty(word) ? 0 : length(word)
     length(word) == length(diagram.states) ||
@@ -221,12 +228,12 @@ end
 
 # Preserve the original immutable wrappers' field identity semantics. Sharing
 # the same transition containers is distinct from owning equivalent copies.
-const _StoredLanguage = Union{Automaton,NondeterministicAutomaton,MDD,TransitionMDD}
+const _StoredLanguage = Union{Automaton, NondeterministicAutomaton, MDD, TransitionMDD}
 _definition(a::Automaton) = (a.states, a.start, a.finish)
 _definition(a::NondeterministicAutomaton) = (a.transitions, a.start, a.finish)
 _definition(a::MDD) = a.states
 _definition(a::TransitionMDD) = (_definition(a.automaton), a.depth)
-Base.:(==)(a::L, b::L) where {L<:_StoredLanguage} = _definition(a) === _definition(b)
+Base.:(==)(a::L, b::L) where {L <: _StoredLanguage} = _definition(a) === _definition(b)
 Base.hash(a::_StoredLanguage, h::UInt) = hash(objectid(_definition(a)), hash(typeof(a), h))
 
 @testitem "Language identity excludes transient distance buffers" begin
@@ -237,11 +244,11 @@ Base.hash(a::_StoredLanguage, h::UInt) = hash(objectid(_definition(a)), hash(typ
     levels = [transitions]
     for (a, b, separate) in (
         (Automaton(transitions, 1, finish), Automaton(transitions, 1, finish),
-         Automaton(copy(transitions), 1, finish)),
+            Automaton(copy(transitions), 1, finish)),
         (NondeterministicAutomaton(edges, 1, final_set),
-         NondeterministicAutomaton(edges, 1, final_set),
-         NondeterministicAutomaton(copy(edges), 1, final_set)),
-        (MDD(levels), MDD(levels), MDD(copy(levels))),
+            NondeterministicAutomaton(edges, 1, final_set),
+            NondeterministicAutomaton(copy(edges), 1, final_set)),
+        (MDD(levels), MDD(levels), MDD(copy(levels)))
     )
         lookup = Dict(a => 1)
         workspace = language_distance_workspace(a)

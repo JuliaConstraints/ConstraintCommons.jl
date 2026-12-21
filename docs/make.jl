@@ -10,6 +10,6 @@ makedocs(;
     format = Documenter.HTML(prettyurls = false, edit_link = nothing, repolink = nothing),
     pages = [
         "Getting started" => "index.md",
-        "API reference" => "reference.md",
-    ],
+        "API reference" => "reference.md"
+    ]
 )
