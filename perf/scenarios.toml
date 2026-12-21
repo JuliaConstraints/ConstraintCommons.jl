@@ -1,0 +1,194 @@
+schema_version = "perfchecker-scenario-catalog/1"
+root = "."
+
+[[scenarios]]
+id = "language-dfa-automatic"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "dfa"
+operation = "automatic"
+size = 64
+
+[[scenarios]]
+id = "language-dfa-indexed"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "dfa"
+operation = "indexed"
+size = 64
+
+[[scenarios]]
+id = "language-dfa-accepts"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "dfa"
+operation = "accepts"
+size = 64
+
+[[scenarios]]
+id = "language-dfa-first-distance"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "dfa"
+operation = "first_distance"
+size = 64
+
+[[scenarios]]
+id = "language-nfa-automatic"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "nfa"
+operation = "automatic"
+size = 64
+
+[[scenarios]]
+id = "language-nfa-indexed"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "nfa"
+operation = "indexed"
+size = 64
+
+[[scenarios]]
+id = "language-nfa-accepts"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "nfa"
+operation = "accepts"
+size = 64
+
+[[scenarios]]
+id = "language-nfa-first-distance"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "nfa"
+operation = "first_distance"
+size = 64
+
+[[scenarios]]
+id = "language-mdd-automatic"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "mdd"
+operation = "automatic"
+size = 64
+
+[[scenarios]]
+id = "language-mdd-indexed"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "mdd"
+operation = "indexed"
+size = 64
+
+[[scenarios]]
+id = "language-mdd-accepts"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "mdd"
+operation = "accepts"
+size = 64
+
+[[scenarios]]
+id = "language-mdd-first-distance"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "mdd"
+operation = "first_distance"
+size = 64
+
+[[scenarios]]
+id = "language-transition-automatic"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "transition"
+operation = "automatic"
+size = 64
+
+[[scenarios]]
+id = "language-transition-indexed"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "transition"
+operation = "indexed"
+size = 64
+
+[[scenarios]]
+id = "language-transition-accepts"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "transition"
+operation = "accepts"
+size = 64
+
+[[scenarios]]
+id = "language-transition-first-distance"
+source = "languages.jl"
+factory = "LanguageCases.make_case"
+requirements = ["ConstraintCommons"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+kind = "transition"
+operation = "first_distance"
+size = 64
