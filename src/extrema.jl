@@ -2,17 +2,41 @@
     δ_extrema(X)
 
 Compute the difference between the overall maximum and overall minimum value found
-within all elements of the collection(s) passed in `X`.
+within all elements of the collection(s) passed in `X`. Like `extrema`, the
+reduction propagates `NaN` regardless of its position. Empty inputs return `Inf`.
 """
 function δ_extrema(X)
-    m = extrema(Iterators.flatten(X); init = (Inf, -Inf))
-    return m[2] - m[1]
+    values = Iterators.flatten(X)
+    first_state = iterate(values)
+    first_state === nothing && return Inf
+    lo = hi = first_state[1]
+    state = iterate(values, first_state[2])
+    while state !== nothing
+        value, cursor = state
+        lo = min(lo, value)
+        hi = max(hi, value)
+        state = iterate(values, cursor)
+    end
+    return hi - lo
 end
 
 # SECTION - Test Items for δ_extrema
 @testitem "δ_extrema" tags=[:δ_extrema] begin
     # Test case 1: Single non-nested collection
     @test δ_extrema([1, 5, 2, 10]) == 10 - 1
+    @test δ_extrema([1, 5, 2, 10]) isa Int
+    @test δ_extrema(Int[]) == Inf
+    @test δ_extrema([Int[], Int[]]) == Inf
+
+    for T in (Float32, Float64), i in 1:3
+        xs = T[1, 3, 5]
+        xs[i] = T(NaN)
+        @test δ_extrema(xs) === T(NaN)
+        @test isnan(δ_extrema([xs[1:1], T[], xs[2:3]]))
+    end
+    @test isnan(δ_extrema(Real[1, NaN, 5]))
+    @test δ_extrema([-Inf, 1.0, Inf]) == Inf
+    @test δ_extrema([1.0f0, 3.0f0]) === 2.0f0
 
     # Test case 2: Single nested collection
     @test δ_extrema([[1, 5], [2, 10]]) == 10 - 1
