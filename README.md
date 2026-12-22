@@ -10,6 +10,20 @@
 
 **ConstraintCommons.jl** is an essential package within the **Julia Constraints** ecosystem designed to facilitate the development and interoperability of constraint programming solutions in Julia. It serves as a foundational layer that provides shared structures, abstract types, functions, and generic methods utilized by both basic feature packages and learning-oriented packages.
 
+## Language constraints
+
+```julia
+using ConstraintCommons
+
+machine = Automaton(Dict((1, 0) => 1, (1, 1) => 2), 1, [2])
+@assert accept(machine, [0, 0, 1])
+@assert language_distance(machine, [0, 0, 0]) == 1
+```
+
+Repeated distance checks reuse storage automatically. See the
+[language guide](docs/src/index.md) for mutable transitions, diagrams,
+parallel evaluations and explicit indexing.
+
 ## Issues and Contributions
 
 We encourage opening issues and discussing contributions to this package on the [Julia Constraints](https://github.com/JuliaConstraints/JuliaConstraints.github.io) website repository.

@@ -7,10 +7,17 @@ import TestItems: @testitem
 #!SECTION -- Exports
 
 export Automaton
+export NondeterministicAutomaton
 export MDD
+export AbstractLanguage
+export AbstractAutomaton
+export AbstractMultivaluedDecisionDiagram
 
 export δ_extrema
 export accept
+export language_distance
+export LanguageDistanceWorkspace
+export language_distance_workspace
 export extract_parameters
 export incsert!
 export oversample
